@@ -183,6 +183,20 @@ class WorkflowTests(unittest.TestCase):
                 (self.root / ".github/workflows/build.yml").write_text(original)
         workflow_contract.validate(self.root)
 
+    def test_central_signed_download_must_not_nest_the_artifact(self):
+        # Downloads by artifact ID nest files under the artifact's name unless merged, which
+        # finalize's exact file-set check rejects.
+        def step(document):
+            return next(s for s in document["jobs"]["windows_verify"]["steps"]
+                        if s.get("with", {}).get("path") == "build/central-signed")
+        self.assertIs(step(self.document("build"))["with"]["merge-multiple"], True)
+        for change in (lambda w: w.pop("merge-multiple"), lambda w: w.update({"merge-multiple": False})):
+            original = (self.root / ".github/workflows/build.yml").read_text()
+            self.mutate("build", lambda d: change(step(d)["with"]))
+            with self.assertRaisesRegex(ValueError, "exact manifest-bound native artifact"):
+                workflow_contract.validate(self.root)
+            (self.root / ".github/workflows/build.yml").write_text(original)
+
     def test_wrong_checkout_omitted_helper_artifact_and_secret_gate_fail(self):
         path = self.root / ".github/workflows/build.yml"
         original = path.read_text()

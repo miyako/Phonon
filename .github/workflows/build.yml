@@ -135,6 +135,9 @@ jobs:
         with:
           artifact-ids: ${{ needs.windows_sign.outputs.signed-artifact-id }}
           path: build/central-signed
+          # Downloads by ID otherwise land in build/central-signed/<artifact name>/, and
+          # finalize requires evidence.json, original/ and signed/ directly in this folder.
+          merge-multiple: true
       - name: Validate unsigned Windows artifact remains unchanged
         if: needs.preflight.outputs.windows_signing == 'false'
         run: python scripts/windows_signing.py finalize
