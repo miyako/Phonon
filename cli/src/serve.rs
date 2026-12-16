@@ -228,10 +228,10 @@ pub fn run(opts: Options) -> Result<(), Failure> {
     .map_err(io)?;
 
     let events = Arc::new(if opts.quiet { Events::quiet() } else { Events::new() });
+    events.emit("ready", None, json!({"pid": std::process::id(), "version": env!("CARGO_PKG_VERSION"), "backend": crate::engine::BACKEND_VERSION}));
     let (tx, rx) = channel();
     spawn_stdin(tx.clone(), events.clone());
     spawn_control_dir(opts.state_dir.join("control"), tx);
-    events.emit("ready", None, json!({"pid": std::process::id(), "version": env!("CARGO_PKG_VERSION"), "backend": crate::engine::BACKEND_VERSION}));
 
     let control = Arc::new(Mutex::new(Control::default()));
     let mut queue: VecDeque<(String, request::Job)> = VecDeque::new();
