@@ -21,8 +21,8 @@ external player.
 > tests), and the compiled component ZIP passes the 4D host test in tool4d on macOS.
 > Real synthesis, playback and play-and-record were checked on Apple Silicon only.
 > Audible playback on Intel Macs and Windows, Windows 4D loading and Dependency manager
-> installation are not yet verified. macOS releases are signed and notarized; the Windows
-> executable is not yet Authenticode-signed.
+> installation are not yet verified. macOS releases are signed and notarized, and the Windows
+> executable is Authenticode-signed.
 
 ## Use from 4D
 
@@ -175,8 +175,9 @@ notarizes every macOS release (`"apple_notarized_versions": ["*"]`): Build signs
 native libraries with Developer ID, notarizes a DMG and host-tests the final signed ZIP. The
 signing secrets are set by the repository owner with `scripts/set-release-secrets.sh`, as
 described in [user-owned credential setup](AGENTS.md#user-owned-credential-setup-and-reuse).
-The Windows executable is not Authenticode-signed until this repository is enrolled in the
-central Windows signing policy.
+`"windows_authenticode_versions": ["*"]` signs `phonon-tts.exe` with Authenticode through the
+central `miyako/4d-windows-signing` workflow, and the signed executable is what Build tests and
+packages.
 
 ## Licensing
 
