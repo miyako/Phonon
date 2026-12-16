@@ -105,7 +105,7 @@ A completed job's `value` holds `file` (4D.File), `output_file`, `sample_rate`, 
 
 ## Runtime protocol
 
-`phonon-tts --version` prints `{"protocol":1,"version":"0.1.0"}`. Other commands:
+`phonon-tts --version` prints `{"protocol":1,"version":"0.1.1"}`. Other commands:
 `version synthesize serve voices devices models download-model status doctor`. stdout is
 JSON Lines (protocol 1); stderr is diagnostics, or one error object for a failed command.
 Exit status: 0 success, 1 failure, 2 invalid invocation or request, 3 cancelled.

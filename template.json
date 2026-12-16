@@ -6,6 +6,6 @@
   "cli": "phonon-tts",
   "language": "rust",
   "feature": "Local text-to-speech with Gradium Phonon (xn-ptts): WAV synthesis, streaming device playback, simultaneous play+record, async jobs and cancellation",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "feature_class": "TTS"
 }

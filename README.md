@@ -99,7 +99,7 @@ object for a failed command. Requests come from files or stdin, never the comman
 
 | Invocation | Status / stdout / stderr |
 | --- | --- |
-| `phonon-tts --version` | 0 / `{"protocol":1,"version":"0.1.0"}` + LF / empty |
+| `phonon-tts --version` | 0 / `{"protocol":1,"version":"0.1.1"}` + LF / empty |
 | `phonon-tts synthesize --request FILE [--status-file F] [--cancel-file F]` | 0 completed, 1 failed, 2 invalid request, 3 cancelled / events / diagnostics |
 | `phonon-tts synthesize --request FILE --dry-run` | 0 / the validated job / empty |
 | `phonon-tts serve --state-dir DIR [--events all\|none]` | persistent worker |

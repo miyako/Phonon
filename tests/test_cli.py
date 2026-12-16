@@ -17,7 +17,7 @@ import wave
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION_LINE = b'{"protocol":1,"version":"0.1.0"}\n'
+VERSION_LINE = b'{"protocol":1,"version":"0.1.1"}\n'
 DEFAULT_MODEL = "hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f"
 
 
