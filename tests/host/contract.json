@@ -3,82 +3,658 @@
   "feature": {
     "casesPath": "/cases",
     "cases": [
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, world!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, world!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, path with spaces!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, path with spaces!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, quote \\\" and \\\\ slash!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, quote \" and \\ slash!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, line\\nbreak!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, line\nbreak!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, 日本語!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, 日本語!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, $() ; & % !!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, $() ; & % !!"}}
+      {
+        "stdout": "{\"protocol\":1,\"dry_run\":true,\"job\":{\"job_id\":\"validate\",\"text\":\"world\",\"model\":\"hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f\",\"language\":\"en\",\"quantization\":\"q8\",\"voice\":null,\"rate\":1.0,\"duration_delta\":0.0,\"seed\":null,\"mode\":\"device\",\"file\":null,\"device\":\"default\",\"overwrite\":false,\"createFolders\":false,\"partialFilePolicy\":\"delete\"}}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {
+          "protocol": 1,
+          "dry_run": true,
+          "job": {
+            "job_id": "validate",
+            "text": "world",
+            "model": "hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f",
+            "language": "en",
+            "quantization": "q8",
+            "voice": null,
+            "rate": 1,
+            "duration_delta": 0,
+            "seed": null,
+            "mode": "device",
+            "file": null,
+            "device": "default",
+            "overwrite": false,
+            "createFolders": false,
+            "partialFilePolicy": "delete"
+          }
+        }
+      },
+      {
+        "stdout": "{\"protocol\":1,\"dry_run\":true,\"job\":{\"job_id\":\"validate\",\"text\":\"path with spaces\",\"model\":\"hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f\",\"language\":\"en\",\"quantization\":\"q8\",\"voice\":null,\"rate\":1.0,\"duration_delta\":0.0,\"seed\":null,\"mode\":\"device\",\"file\":null,\"device\":\"default\",\"overwrite\":false,\"createFolders\":false,\"partialFilePolicy\":\"delete\"}}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {
+          "protocol": 1,
+          "dry_run": true,
+          "job": {
+            "job_id": "validate",
+            "text": "path with spaces",
+            "model": "hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f",
+            "language": "en",
+            "quantization": "q8",
+            "voice": null,
+            "rate": 1,
+            "duration_delta": 0,
+            "seed": null,
+            "mode": "device",
+            "file": null,
+            "device": "default",
+            "overwrite": false,
+            "createFolders": false,
+            "partialFilePolicy": "delete"
+          }
+        }
+      },
+      {
+        "stdout": "{\"protocol\":1,\"dry_run\":true,\"job\":{\"job_id\":\"validate\",\"text\":\"quote \\\" and \\\\ slash\",\"model\":\"hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f\",\"language\":\"en\",\"quantization\":\"q8\",\"voice\":null,\"rate\":1.0,\"duration_delta\":0.0,\"seed\":null,\"mode\":\"device\",\"file\":null,\"device\":\"default\",\"overwrite\":false,\"createFolders\":false,\"partialFilePolicy\":\"delete\"}}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {
+          "protocol": 1,
+          "dry_run": true,
+          "job": {
+            "job_id": "validate",
+            "text": "quote \" and \\ slash",
+            "model": "hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f",
+            "language": "en",
+            "quantization": "q8",
+            "voice": null,
+            "rate": 1,
+            "duration_delta": 0,
+            "seed": null,
+            "mode": "device",
+            "file": null,
+            "device": "default",
+            "overwrite": false,
+            "createFolders": false,
+            "partialFilePolicy": "delete"
+          }
+        }
+      },
+      {
+        "stdout": "{\"protocol\":1,\"dry_run\":true,\"job\":{\"job_id\":\"validate\",\"text\":\"line\\nbreak\",\"model\":\"hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f\",\"language\":\"en\",\"quantization\":\"q8\",\"voice\":null,\"rate\":1.0,\"duration_delta\":0.0,\"seed\":null,\"mode\":\"device\",\"file\":null,\"device\":\"default\",\"overwrite\":false,\"createFolders\":false,\"partialFilePolicy\":\"delete\"}}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {
+          "protocol": 1,
+          "dry_run": true,
+          "job": {
+            "job_id": "validate",
+            "text": "line\nbreak",
+            "model": "hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f",
+            "language": "en",
+            "quantization": "q8",
+            "voice": null,
+            "rate": 1,
+            "duration_delta": 0,
+            "seed": null,
+            "mode": "device",
+            "file": null,
+            "device": "default",
+            "overwrite": false,
+            "createFolders": false,
+            "partialFilePolicy": "delete"
+          }
+        }
+      },
+      {
+        "stdout": "{\"protocol\":1,\"dry_run\":true,\"job\":{\"job_id\":\"validate\",\"text\":\"日本語\",\"model\":\"hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f\",\"language\":\"en\",\"quantization\":\"q8\",\"voice\":null,\"rate\":1.0,\"duration_delta\":0.0,\"seed\":null,\"mode\":\"device\",\"file\":null,\"device\":\"default\",\"overwrite\":false,\"createFolders\":false,\"partialFilePolicy\":\"delete\"}}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {
+          "protocol": 1,
+          "dry_run": true,
+          "job": {
+            "job_id": "validate",
+            "text": "日本語",
+            "model": "hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f",
+            "language": "en",
+            "quantization": "q8",
+            "voice": null,
+            "rate": 1,
+            "duration_delta": 0,
+            "seed": null,
+            "mode": "device",
+            "file": null,
+            "device": "default",
+            "overwrite": false,
+            "createFolders": false,
+            "partialFilePolicy": "delete"
+          }
+        }
+      },
+      {
+        "stdout": "{\"protocol\":1,\"dry_run\":true,\"job\":{\"job_id\":\"validate\",\"text\":\"$() ; & % !\",\"model\":\"hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f\",\"language\":\"en\",\"quantization\":\"q8\",\"voice\":null,\"rate\":1.0,\"duration_delta\":0.0,\"seed\":null,\"mode\":\"device\",\"file\":null,\"device\":\"default\",\"overwrite\":false,\"createFolders\":false,\"partialFilePolicy\":\"delete\"}}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {
+          "protocol": 1,
+          "dry_run": true,
+          "job": {
+            "job_id": "validate",
+            "text": "$() ; & % !",
+            "model": "hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f",
+            "language": "en",
+            "quantization": "q8",
+            "voice": null,
+            "rate": 1,
+            "duration_delta": 0,
+            "seed": null,
+            "mode": "device",
+            "file": null,
+            "device": "default",
+            "overwrite": false,
+            "createFolders": false,
+            "partialFilePolicy": "delete"
+          }
+        }
+      }
     ],
     "assertions": [
-      {"path": "/invalid/ok", "equals": false},
-      {"path": "/invalid/exitCode", "equals": 2},
-      {"path": "/invalid/stdout", "equals": ""},
-      {"path": "/invalid/stderr", "equals": "{\"protocol\":1,\"error\":{\"code\":\"invalid_arguments\",\"message\":\"expected greet --name <non-empty UTF-8 name> or --version\"}}\n"},
-      {"path": "/invalid/error/code", "equals": "cli_error"},
-      {"path": "/version/ok", "equals": true},
-      {"path": "/version/stdout", "equals": "{\"protocol\":1,\"version\":\"0.1.0\"}\n"},
-      {"path": "/version/stderr", "equals": ""},
-      {"path": "/version/exitCode", "equals": 0},
-      {"path": "/version/value", "equals": {"protocol": 1, "version": "0.1.0"}},
-      {"path": "/protocol/ok", "equals": false},
-      {"path": "/protocol/stdout", "equals": "not json"},
-      {"path": "/protocol/stderr", "equals": ""},
-      {"path": "/protocol/exitCode", "equals": 0},
-      {"path": "/protocol/error/code", "equals": "invalid_protocol"},
-      {"path": "/protocolTypes", "length": 2, "each": [
-        {"path": "/ok", "equals": false},
-        {"path": "/stderr", "equals": ""},
-        {"path": "/exitCode", "equals": 0},
-        {"path": "/error/code", "equals": "invalid_protocol"},
-        {"path": "/error/message", "equals": "Unsupported CLI protocol version"},
-        {"path": "/value", "absent": true}
-      ]},
-      {"path": "/protocolTypes/0/stdout", "equals": "{\"protocol\":true,\"message\":\"invalid\"}"},
-      {"path": "/protocolTypes/1/stdout", "equals": "{\"protocol\":false,\"message\":\"invalid\"}"},
-      {"path": "/protocolNull/ok", "equals": false},
-      {"path": "/protocolNull/stdout", "equals": "{\"protocol\":null,\"message\":\"invalid\"}"},
-      {"path": "/protocolNull/stderr", "equals": ""},
-      {"path": "/protocolNull/exitCode", "equals": 0},
-      {"path": "/protocolNull/error/code", "equals": "invalid_protocol"},
-      {"path": "/protocolNull/error/message", "equals": "Unsupported CLI protocol version"},
-      {"path": "/protocolNull/value", "absent": true},
-      {"path": "/protocolScalars", "length": 5, "each": [
-        {"path": "/ok", "equals": false},
-        {"path": "/stderr", "equals": ""},
-        {"path": "/exitCode", "equals": 0},
-        {"path": "/error/code", "equals": "invalid_protocol"},
-        {"path": "/error/message", "equals": "CLI response must be a JSON object"},
-        {"path": "/value", "absent": true}
-      ]},
-      {"path": "/protocolScalars/0/stdout", "equals": "true"},
-      {"path": "/protocolScalars/1/stdout", "equals": "false"},
-      {"path": "/protocolScalars/2/stdout", "equals": "null"},
-      {"path": "/protocolScalars/3/stdout", "equals": "1"},
-      {"path": "/protocolScalars/4/stdout", "equals": "[]"}
+      {
+        "path": "/version/ok",
+        "equals": true
+      },
+      {
+        "path": "/version/stdout",
+        "equals": "{\"protocol\":1,\"version\":\"0.1.0\"}\n"
+      },
+      {
+        "path": "/version/stderr",
+        "equals": ""
+      },
+      {
+        "path": "/version/exitCode",
+        "equals": 0
+      },
+      {
+        "path": "/version/value",
+        "equals": {
+          "protocol": 1,
+          "version": "0.1.0"
+        }
+      },
+      {
+        "path": "/describe/ok",
+        "equals": true
+      },
+      {
+        "path": "/describe/value/backend",
+        "equals": {
+          "name": "ptts",
+          "version": "0.9.0"
+        }
+      },
+      {
+        "path": "/describe/value/default_model",
+        "equals": "hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f"
+      },
+      {
+        "path": "/invalid/ok",
+        "equals": false
+      },
+      {
+        "path": "/invalid/exitCode",
+        "equals": 2
+      },
+      {
+        "path": "/invalid/stdout",
+        "equals": ""
+      },
+      {
+        "path": "/invalid/stderr",
+        "equals": "{\"protocol\":1,\"error\":{\"code\":\"invalid_argument\",\"message\":\"unrecognized subcommand 'unknown'\",\"details\":{}}}\n"
+      },
+      {
+        "path": "/invalid/error",
+        "equals": {
+          "code": "invalid_argument",
+          "message": "unrecognized subcommand 'unknown'",
+          "details": {}
+        }
+      },
+      {
+        "path": "/emptyText",
+        "equals": {
+          "ok": false,
+          "value": null,
+          "error": {
+            "code": "empty_text",
+            "message": "text is empty or whitespace only",
+            "details": {
+              "field": "text"
+            }
+          }
+        }
+      },
+      {
+        "path": "/badRate",
+        "equals": {
+          "ok": false,
+          "value": null,
+          "error": {
+            "code": "invalid_argument",
+            "message": "rate must be a number between 0.75 and 1.5",
+            "details": {
+              "field": "rate",
+              "value": 3
+            }
+          }
+        }
+      },
+      {
+        "path": "/badFormat/ok",
+        "equals": false
+      },
+      {
+        "path": "/badFormat/exitCode",
+        "equals": 2
+      },
+      {
+        "path": "/badFormat/error/code",
+        "equals": "unsupported_format"
+      },
+      {
+        "path": "/badFormat/error/details/field",
+        "equals": "output.file"
+      },
+      {
+        "path": "/badSetting/error",
+        "equals": {
+          "code": "invalid_argument",
+          "message": "backend must be \"server\" or \"cli\"",
+          "details": {
+            "field": "backend",
+            "value": "shell"
+          }
+        }
+      },
+      {
+        "path": "/models/ok",
+        "equals": true
+      },
+      {
+        "path": "/models/value/models",
+        "equals": []
+      },
+      {
+        "path": "/cached",
+        "equals": {
+          "ok": true,
+          "value": false,
+          "error": null
+        }
+      },
+      {
+        "path": "/setCli/value/backend",
+        "equals": "cli"
+      },
+      {
+        "path": "/setCli/value/offline",
+        "equals": true
+      },
+      {
+        "path": "/offlineCli",
+        "equals": {
+          "ok": false,
+          "value": null,
+          "error": {
+            "code": "model_not_cached",
+            "message": "the requested model is not available in offline mode",
+            "details": {
+              "model": "hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f"
+            }
+          }
+        }
+      },
+      {
+        "path": "/setServer/value/backend",
+        "equals": "server"
+      },
+      {
+        "path": "/serverJobStarted",
+        "equals": {
+          "ok": true,
+          "idLength": 32,
+          "mode": "file"
+        }
+      },
+      {
+        "path": "/offlineServer",
+        "equals": {
+          "ok": false,
+          "value": null,
+          "error": {
+            "code": "model_not_cached",
+            "message": "the requested model is not available in offline mode",
+            "details": {
+              "model": "hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f"
+            }
+          }
+        }
+      },
+      {
+        "path": "/serverStatus/state",
+        "equals": "failed"
+      },
+      {
+        "path": "/serverStatus/finished",
+        "equals": true
+      },
+      {
+        "path": "/serverStatus/protocol",
+        "equals": 1
+      },
+      {
+        "path": "/serverStatus/error",
+        "equals": {
+          "code": "model_not_cached",
+          "message": "the requested model is not available in offline mode",
+          "details": {
+            "model": "hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f"
+          }
+        }
+      },
+      {
+        "path": "/serverRunning",
+        "equals": true
+      },
+      {
+        "path": "/failedStart",
+        "equals": {
+          "ok": false,
+          "value": null,
+          "error": {
+            "code": "empty_text",
+            "message": "text is empty or whitespace only",
+            "details": {
+              "field": "text"
+            }
+          }
+        }
+      },
+      {
+        "path": "/terminate",
+        "equals": {
+          "ok": true,
+          "value": {
+            "terminated": true
+          },
+          "error": null
+        }
+      },
+      {
+        "path": "/terminateAgain",
+        "equals": {
+          "ok": true,
+          "value": {
+            "terminated": true
+          },
+          "error": null
+        }
+      },
+      {
+        "path": "/serverStopped",
+        "equals": true
+      },
+      {
+        "path": "/terminateFresh",
+        "equals": {
+          "ok": true,
+          "value": {
+            "terminated": true
+          },
+          "error": null
+        }
+      },
+      {
+        "path": "/protocol/ok",
+        "equals": false
+      },
+      {
+        "path": "/protocol/error",
+        "equals": {
+          "code": "invalid_protocol",
+          "message": "CLI response must be a JSON object"
+        }
+      },
+      {
+        "path": "/protocolTypes",
+        "length": 3,
+        "each": [
+          {
+            "path": "/ok",
+            "equals": false
+          },
+          {
+            "path": "/stderr",
+            "equals": ""
+          },
+          {
+            "path": "/exitCode",
+            "equals": 0
+          },
+          {
+            "path": "/error",
+            "equals": {
+              "code": "protocol_mismatch",
+              "message": "Unsupported CLI protocol version"
+            }
+          },
+          {
+            "path": "/value",
+            "equals": null
+          }
+        ]
+      },
+      {
+        "path": "/protocolTypes/0/stdout",
+        "equals": "{\"protocol\":true,\"message\":\"invalid\"}"
+      },
+      {
+        "path": "/protocolTypes/1/stdout",
+        "equals": "{\"protocol\":false,\"message\":\"invalid\"}"
+      },
+      {
+        "path": "/protocolTypes/2/stdout",
+        "equals": "{\"protocol\":2,\"message\":\"invalid\"}"
+      },
+      {
+        "path": "/protocolNull/ok",
+        "equals": false
+      },
+      {
+        "path": "/protocolNull/stdout",
+        "equals": "{\"protocol\":null,\"message\":\"invalid\"}"
+      },
+      {
+        "path": "/protocolNull/stderr",
+        "equals": ""
+      },
+      {
+        "path": "/protocolNull/exitCode",
+        "equals": 0
+      },
+      {
+        "path": "/protocolNull/error",
+        "equals": {
+          "code": "protocol_mismatch",
+          "message": "Unsupported CLI protocol version"
+        }
+      },
+      {
+        "path": "/protocolNull/value",
+        "equals": null
+      },
+      {
+        "path": "/protocolScalars",
+        "length": 5,
+        "each": [
+          {
+            "path": "/ok",
+            "equals": false
+          },
+          {
+            "path": "/stderr",
+            "equals": ""
+          },
+          {
+            "path": "/exitCode",
+            "equals": 0
+          },
+          {
+            "path": "/error",
+            "equals": {
+              "code": "invalid_protocol",
+              "message": "CLI response must be a JSON object"
+            }
+          },
+          {
+            "path": "/value",
+            "equals": null
+          }
+        ]
+      },
+      {
+        "path": "/protocolScalars/0/stdout",
+        "equals": "true"
+      },
+      {
+        "path": "/protocolScalars/1/stdout",
+        "equals": "false"
+      },
+      {
+        "path": "/protocolScalars/2/stdout",
+        "equals": "null"
+      },
+      {
+        "path": "/protocolScalars/3/stdout",
+        "equals": "1"
+      },
+      {
+        "path": "/protocolScalars/4/stdout",
+        "equals": "[]"
+      }
     ]
   },
   "execution": {
-    "successPaths": ["/fileArgument", "/folderArgument", "/renamedExecutable"],
+    "successPaths": [
+      "/fileArgument",
+      "/folderArgument",
+      "/renamedExecutable"
+    ],
     "assertions": [
-      {"path": "/renamedExecutable", "equals": {"ok": true, "stdout": "{\"protocol\":1,\"version\":\"0.1.0\"}\n", "stderr": "", "exitCode": 0}},
-      {"path": "/missing/ok", "equals": false},
-      {"path": "/missing/error/code", "equals": "missing_executable"},
-      {"path": "/missing/exitCode", "absent": true},
-      {"path": "/unsupported/ok", "equals": false},
-      {"path": "/unsupported/error/code", "equals": "unsupported_architecture"},
-      {"path": "/unsupported/exitCode", "absent": true},
-      {"path": "/launch/ok", "equals": false},
-      {"path": "/launch/error/code", "equals": "launch_failed"},
-      {"path": "/launch/exitCode", "absent": true},
-      {"path": "/rejectedArguments", "length": 9, "each": [
-        {"path": "/result", "equals": {"ok": false, "error": {"code": "invalid_argument", "message": "Arguments must be Text, File or Folder"}}}
-      ]},
-      {"path": "/rejectedNul", "length": 3, "each": [
-        {"path": "", "equals": {"ok": false, "error": {"code": "invalid_argument", "message": "NUL is not permitted in process arguments"}}}
-      ]},
-      {"path": "/missingFile", "equals": {"ok": false, "error": {"code": "invalid_argument", "message": "Executable File and arguments Collection are required"}}},
-      {"path": "/missingArguments", "equals": {"ok": false, "error": {"code": "invalid_argument", "message": "Executable File and arguments Collection are required"}}}
+      {
+        "path": "/renamedExecutable",
+        "equals": {
+          "ok": true,
+          "stdout": "{\"protocol\":1,\"version\":\"0.1.0\"}\n",
+          "stderr": "",
+          "exitCode": 0
+        }
+      },
+      {
+        "path": "/configurationError",
+        "equals": null
+      },
+      {
+        "path": "/missing/ok",
+        "equals": false
+      },
+      {
+        "path": "/missing/error/code",
+        "equals": "missing_executable"
+      },
+      {
+        "path": "/missing/exitCode",
+        "absent": true
+      },
+      {
+        "path": "/unsupported/ok",
+        "equals": false
+      },
+      {
+        "path": "/unsupported/error/code",
+        "equals": "unsupported_architecture"
+      },
+      {
+        "path": "/unsupported/exitCode",
+        "absent": true
+      },
+      {
+        "path": "/launch/ok",
+        "equals": false
+      },
+      {
+        "path": "/launch/error/code",
+        "equals": "launch_failed"
+      },
+      {
+        "path": "/launch/exitCode",
+        "absent": true
+      },
+      {
+        "path": "/rejectedArguments",
+        "length": 9,
+        "each": [
+          {
+            "path": "/result",
+            "equals": {
+              "ok": false,
+              "error": {
+                "code": "invalid_argument",
+                "message": "Arguments must be Text, File or Folder"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "path": "/rejectedNul",
+        "length": 3,
+        "each": [
+          {
+            "path": "",
+            "equals": {
+              "ok": false,
+              "error": {
+                "code": "invalid_argument",
+                "message": "NUL is not permitted in process arguments"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "path": "/missingFile",
+        "equals": {
+          "ok": false,
+          "error": {
+            "code": "invalid_argument",
+            "message": "Executable File and arguments Collection are required"
+          }
+        }
+      },
+      {
+        "path": "/missingArguments",
+        "equals": {
+          "ok": false,
+          "error": {
+            "code": "invalid_argument",
+            "message": "Executable File and arguments Collection are required"
+          }
+        }
+      }
     ]
   }
 }

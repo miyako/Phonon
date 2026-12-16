@@ -1,9 +1,19 @@
-# 4D CLI component template
+# Phonon
 
-An agent-ready **real 4D component project** wrapping a native CLI on macOS and
-Windows. Choose **Go, Rust or C++**; initialization keeps only that starter.
-The working greeting example uses the same deterministic UTF-8 JSON protocol in
-each language. Replace the example with your feature, not the generic adapter.
+Local text-to-speech for 4D with [Gradium Phonon](https://github.com/gradium-ai/xn-ptts):
+a **real 4D component** (`cs.Phonon.TTS`) backed by a bundled Rust executable,
+`phonon-tts`, built on the `ptts` 0.9.0 runtime. It writes WAV files, plays speech on
+a chosen output device as it is generated, and plays and records the same PCM stream at
+once, with asynchronous jobs, cancellation and a persistent worker that keeps the model
+loaded. macOS (universal) and Windows x64. No Python, network service or external player.
+
+The default model is **Phonon 31m English** (Apache-2.0), downloaded on first use into a
+component-specific cache, or prefetched with `downloadModel()` for offline use. The design
+specification is [DESIGN.md](DESIGN.md); where it names a different repository or package
+identity (`phonon-tts-4d`, `PhononTTS`), this repository's identity `Phonon` applies.
+
+This repository was created from the 4D CLI component template; the build, validation
+and release pipeline below is the template's.
 
 ## Start here: THINK / ASK → RUN
 
@@ -60,7 +70,7 @@ requires a fresh template. **The feature description is recorded, not automatica
 implemented.** Read [AGENTS.md](AGENTS.md) for the end-to-end agent workflow.
 
 After initialization, optional `scripts/rename_feature.py --root . --class NAME`
-rewrites only the known Greeting identity/configuration registry. It does **not**
+rewrites only the known TTS identity/configuration registry. It does **not**
 implement the new API or protocol. Follow the playbook's full replacement
 inventory, including build smoke tests, host assertions and completion metadata.
 
@@ -162,7 +172,7 @@ component/<repository>/
   Project/Sources/Classes/
     _CLI.4dm                          generic resource resolver
     _Process.4dm                      generic quoting/execution/status adapter
-    Greeting.4dm                      replaceable feature API
+    TTS.4dm                      replaceable feature API
   Project/Sources/Methods/_CaptureError.4dm
   Documentation/Classes/*.md           class contracts
   Resources/logo.png + logo.svg        copied from assets/ by the build
@@ -178,68 +188,81 @@ scripts/                              initialize/build/compile/package/test
 The **component/project/catalog/package/release ZIP name MUST equal the repository
 basename** for dependency-manager releases. Namespace is independent:
 `settings.4DSettings` is XML with
-`<general component_classStore_name="TemplateCLI"/>`.
-Host code uses `cs.TemplateCLI.Greeting`; internal code uses `cs.Greeting`.
+`<general component_classStore_name="Phonon"/>`.
+Host code uses `cs.Phonon.TTS`; internal code uses `cs.TTS`.
 4D shares classes through the namespace: underscores are internal **by
 convention**, not private access or an exported-class manifest.
 
 Class docs:
-[Greeting](component/4d-component-template/Documentation/Classes/Greeting.md),
-[_CLI](component/4d-component-template/Documentation/Classes/_CLI.md),
-[_Process](component/4d-component-template/Documentation/Classes/_Process.md).
+[TTS](component/Phonon/Documentation/Classes/TTS.md),
+[_CLI](component/Phonon/Documentation/Classes/_CLI.md),
+[_Process](component/Phonon/Documentation/Classes/_Process.md).
 The actual compiler generates `Resources/en.lproj/syntaxEN.json`, preventing
 stale completion metadata.
 
 ### Working host sample
 
-After installation, use your initialized namespace:
-
 ```4d
-var $tool : cs.TemplateCLI.Greeting
+var $tts : cs.Phonon.TTS
 var $result : Object
-var $target : Text
-$target:="macOS-universal"
-If (Is Windows)
-  $target:="Windows-x64"
-End if
-$tool:=cs.TemplateCLI.Greeting.new($target)
-$result:=$tool.greet("4D")
-If ($result.ok)
-  ALERT($result.value.message)  // Hello, 4D!
-Else
+var $job : cs._Job
+$tts:=cs.Phonon.TTS.new(New object("rate"; 1.1))  // on Windows add "target"; "Windows-x64"
+$result:=$tts.downloadModel()  // once; afterwards New object("offline"; True) works
+$result:=$tts.synthesize("Hello from Phonon."; Folder(fk desktop folder).file("speech.wav"); New object("overwrite"; True))
+If (Not($result.ok))
   ALERT($result.error.code+": "+$result.error.message)
 End if
+$job:=$tts.speak("This is spoken while it is generated.")
+// ... $job.status(), $job.cancel(), $job.wait()
+$job:=$tts.speakAndRecord("Played and recorded at once."; Folder(fk desktop folder).file("both.wav"))
+$result:=$job.wait()
+$tts.terminate()
 ```
 
-Calls are synchronous with a 30-second process timeout. Success preserves
-`{ok:true,stdout,stderr,exitCode:0,value}`. Failure has `ok:false`,
-`error:{code,message{,details}}`; process output/status are retained when
-available, while prelaunch errors do not invent an exit code.
-Missing executable, unsupported target/platform, invalid argument, launch
-failure, abnormal termination, nonzero CLI status and malformed protocol are
-explicit. Nonempty stderr alone is not failure. No PATH fallback, runtime
-download, unchecked chmod or global host error handler.
+See [TTS](component/Phonon/Documentation/Classes/TTS.md) for every option, method,
+state and error code.
+
+### Architecture
+
+```text
+cs.Phonon.TTS ── _CLI / _Process ── 4D.SystemWorker ── Resources/bin/<platform>/phonon-tts
+     │                                                     ├─ ptts (model, voices, streaming PCM)
+     └─ cs._Job ◀── jobs/<id>.json (atomic status)          ├─ WAV writer (PCM16, temp + rename)
+           └──▶ control/cancel-<id>                         └─ bounded ring ─▶ CPAL device
+```
+
+* **Backends.** `server` (default) runs one `phonon-tts serve` worker that keeps the
+  model loaded and runs queued jobs one at a time; `cli` runs one process per job.
+* **Transport.** 4D never receives audio: the native process owns the device and the
+  file, so no binary channel is needed. Requests go to the worker as JSON lines on
+  stdin; each job's status is written atomically to `jobs/<id>.json` after every
+  event; cancellation and shutdown are control files, so a fresh instance can stop
+  the worker without a handle. The worker exits when its stdin closes.
+* **Fan-out.** Each chunk from `ptts` is written to the WAV file and queued for the
+  device in turn: `both` mode records exactly what it plays, from one synthesis.
+* **Real time.** The device callback only pops samples from a bounded lock-free ring
+  and duplicates mono to every channel; resampling (to the device rate) and file I/O
+  stay on the producer thread. A full ring pauses generation instead of dropping
+  audio; a device that stops consuming for 5 s fails the job with `audio_backpressure`.
 
 ### CLI contract
 
-UTF-8, exactly one JSON line, LF on both systems, protocol version 1:
+stdout is JSON Lines, protocol 1, LF on both systems; stderr is diagnostics, or one
+error object for a failed non-streaming command.
 
 | Invocation | Status / stdout / stderr |
 | --- | --- |
-| `component-cli greet --name "4D"` | 0 / `{"protocol":1,"message":"Hello, 4D!"}` + LF / empty |
-| `component-cli --version` | 0 / `{"protocol":1,"version":"0.1.0"}` + LF / empty |
-| Invalid/unknown/missing/duplicate args, empty or malformed UTF-8 name | 2 / empty / error JSON below + LF |
+| `phonon-tts --version` | 0 / `{"protocol":1,"version":"0.1.0"}` + LF / empty |
+| `phonon-tts synthesize --request FILE [--status-file F] [--cancel-file F]` | 0 completed, 1 failed, 2 invalid request, 3 cancelled / events / diagnostics |
+| `phonon-tts synthesize --request FILE --dry-run` | 0 / the validated job / empty |
+| `phonon-tts serve --state-dir DIR [--events all\|none]` | persistent worker |
+| `phonon-tts version\|devices\|models\|voices\|download-model\|status\|doctor` | 0 / one object / empty |
+| Invalid invocation or request | 2 / empty / `{"protocol":1,"error":{"code":…,"message":…,"details":{"field":…,"value":…}}}` |
 
-```json
-{"protocol":1,"error":{"code":"invalid_arguments","message":"expected greet --name <non-empty UTF-8 name> or --version"}}
-```
-
-No shell is used. `4D.SystemWorker.new` takes **command-line Text**, not argv
-Collection. Each literal argument/path is quoted; File/Folder virtual Resources
-paths are expanded with actual 4D APIs. stdin closes immediately. UTF-8 names,
-spaces, quotes, backslashes, newlines and metacharacters are data. Windows CRT
-and 4D macOS parsing require real native round-trip checks, not shell tests.
-Add an explicit Blob mode if your future feature returns binary output.
+Global options: `--cache-dir DIR` (sets `HF_HOME` for the process), `--offline`,
+`--threads N`. Events: `accepted started loading_model model_loaded synthesis_started
+first_audio playing progress completed|cancelled|failed`; older clients ignore unknown
+events. Requests are files or stdin, never command-line text.
 
 ## Install after release
 
@@ -695,19 +718,29 @@ The script validates the pair and rejects anything else. Never rename SVG to PNG
 
 ## Remarks and validation limitations
 
-No PDF settings/algorithms, tables/authentication schema, async queue, network
-installer or external PATH search. Generic helpers are internal-by-convention.
-Implement cancellation/streaming explicitly for features needing more than the
-finite synchronous timeout.
+Not yet implemented from [DESIGN.md](DESIGN.md): event callbacks (status is polled),
+`play(file)` for existing files, a bundled-model edition, and device-change recovery
+beyond failing the job with `audio_device_error`. Rate mapping is provisional (see
+[TTS](component/Phonon/Documentation/Classes/TTS.md)).
 
-Local Apple Silicon validation covers all three CLI starters, initialization,
-icon/package invariants, actual free tool4d compilation and namespaced host
-calls against both source and the unpacked source-stripped release artifact,
-including `Is compiled mode = True`. Hosted Windows/macOS Intel, Windows **4D** quoting, dependency-manager
-download from a new release, and signing are separate observations; Python or
-CLI tests alone do not prove them. See PR results for exact observed checks.
+Validated locally on Apple Silicon only: Rust unit tests, CLI contract vectors, real
+model synthesis/reuse/cancellation (opt-in with `PHONON_TEST_HF_HOME`), and the source
+4D host fixture in tool4d 20.7. The compiled-package host test needs the Windows
+executable that only native CI can build. macOS Intel, Windows (CLI and 4D), audible
+playback on each platform and Dependency Manager installation are separate checks.
 
 ## Licensing and provenance
+
+The component and `phonon-tts` are MIT. The executable links `ptts` (MIT OR Apache-2.0)
+and 347 other crates, inventoried with their license texts in
+`component/Phonon/Resources/licenses/THIRD-PARTY-NOTICES.txt`, generated by
+`python3 tooling/third_party_notices.py` (`--check` fails when stale). That file is an
+inventory, not a legal review. **Models are licensed separately and are not bundled:**
+Phonon 31m is Apache-2.0; the Phonon 40m family is CC BY-NC 4.0 and must not be presented
+as commercially usable. `listModels()` and job events report known model license terms;
+unknown models carry a warning that the integrator must review their terms. Voices have
+their own terms.
+
 
 New scaffold, CLI starters, tests and original icon are **MIT**: [LICENSE](LICENSE).
 Keep its copyright/license in redistributed source/binary assets. Future bundled

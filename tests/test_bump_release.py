@@ -17,6 +17,8 @@ import initialize
 import rename_feature
 
 
+@unittest.skipUnless((ROOT / "cli-starters").is_dir(),
+                     "template-maintenance test: initialization removes cli-starters/")
 class BumpReleaseTests(unittest.TestCase):
     def setUp(self):
         self.root = ROOT / (".bump-release-test-" + uuid.uuid4().hex)
