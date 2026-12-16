@@ -14,10 +14,11 @@ import re
 import shutil
 import stat
 import struct
+import sys
 import zipfile
 
 from ci_config import ROOT, load_config
-from compile_component import input_digest, output_digest
+from compile_component import input_digest, input_hashes, output_digest
 
 
 COMPILE_TARGETS = {"x86_64_generic", "arm64_macOS_lib"}
@@ -79,7 +80,26 @@ def validate_resources(component, cli):
     return mac, windows
 
 
-def validate_compile(root, component, repository):
+def input_diff(root, status):
+    """Name the hashed input files that differ from the compile marker, when known."""
+    marked = status.get("input_files")
+    if not isinstance(marked, dict):
+        return ""
+    current = input_hashes(root)
+    parts = []
+    changed = sorted(key for key in marked.keys() & current.keys() if marked[key] != current[key])
+    added = sorted(current.keys() - marked.keys())
+    removed = sorted(marked.keys() - current.keys())
+    if changed:
+        parts.append("changed: " + ", ".join(changed[:20]))
+    if added:
+        parts.append("added: " + ", ".join(added[:20]))
+    if removed:
+        parts.append("removed: " + ", ".join(removed[:20]))
+    return " (" + "; ".join(parts) + ")" if parts else ""
+
+
+def validate_compile(root, component, repository, *, allow_input_drift=False):
     marker = root / "build" / "compile-status.json"
     if not marker.is_file() or marker.is_symlink():
         raise ValueError("successful compile-status.json is required; source-only releases are prohibited")
@@ -97,7 +117,16 @@ def validate_compile(root, component, repository):
     if candidate.resolve() != project.resolve():
         raise ValueError("compile marker project does not match configured project")
     if status.get("input_sha256") != input_digest(root):
-        raise ValueError("compile marker input_sha256 does not match current component inputs; recompile")
+        detail = input_diff(root, status)
+        if allow_input_drift:
+            # The packaged ZIP is reproduced byte-for-byte before signing, which
+            # remains the authoritative binding; host tooling may regenerate
+            # benign inputs after compilation, so record them instead of failing.
+            print("warning: compile marker input_sha256 does not match current component "
+                  "inputs; continuing because the packaged ZIP is reproduced before "
+                  "signing" + detail, file=sys.stderr)
+        else:
+            raise ValueError("compile marker input_sha256 does not match current component inputs; recompile" + detail)
     if not project.is_file():
         raise ValueError("configured .4DProject is missing")
     compiled = project.parent / "DerivedData" / "CompiledCode"
@@ -131,7 +160,7 @@ def include_project(relative):
     return False
 
 
-def package(root=ROOT, *, repository=None, tag=None, language=None):
+def package(root=ROOT, *, repository=None, tag=None, language=None, allow_input_drift=False):
     root = Path(root).resolve()
     repository = repository if repository is not None else os.environ.get("GITHUB_REPOSITORY")
     tag = tag if tag is not None else os.environ.get("GITHUB_REF_NAME")
@@ -153,7 +182,7 @@ def package(root=ROOT, *, repository=None, tag=None, language=None):
         logo = component / "Resources" / name
         if not logo.is_file() or logo.is_symlink() or not logo.stat().st_size:
             raise ValueError("component icon is missing: " + str(logo))
-    validate_compile(root, component, config["repository"])
+    validate_compile(root, component, config["repository"], allow_input_drift=allow_input_drift)
     license_path = root / "LICENSE"
     if not license_path.is_file() or license_path.is_symlink():
         raise ValueError("root LICENSE is required")

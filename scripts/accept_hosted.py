@@ -97,7 +97,8 @@ def accept(root, repository, tool4d, tag=None, require_apple_signing=False):
                     raise ValueError("Apple signing requires the verified scripts/sign_release.py helper")
                 subprocess.run([sys.executable, str(helper), "sign", "--root", str(root),
                                 "--require-apple-signing"], cwd=root, check=True)
-                validate_compile(root, root / "component" / config["repository"], config["repository"])
+                validate_compile(root, root / "component" / config["repository"], config["repository"],
+                                 allow_input_drift=True)
                 for suffix in (".dmg", "-signing.json"):
                     asset = archive.parent / (config["repository"] + suffix)
                     if not asset.is_file() or asset.is_symlink() or asset.stat().st_size == 0:

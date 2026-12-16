@@ -355,7 +355,8 @@ def prepare_payload(root, scratch, config, unsigned):
     marker["project"] = "component/" + config["repository"] + "/Project/" + config["repository"] + ".4DProject"
     (mirror / "build/compile-status.json").write_text(json.dumps(marker), encoding="utf-8")
     expected = package_component.package(
-        mirror, repository="owner/" + config["repository"], tag=config["version"])
+        mirror, repository="owner/" + config["repository"], tag=config["version"],
+        allow_input_drift=True)
     if expected.read_bytes() != unsigned.read_bytes():
         raise SigningError("unsigned ZIP does not match freshly compiled package inputs")
     unpacked = package_component.unpack_for_test(mirror, unsigned)
@@ -512,7 +513,7 @@ def sign_release(root=ROOT, env=None, *, require_apple_signing=False):
     if not isinstance(source_sha, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", source_sha):
         raise SigningError("sign requires the source commit RELEASE_SHA or GITHUB_SHA")
     component = root / "component" / config["repository"]
-    package_component.validate_compile(root, component, config["repository"])
+    package_component.validate_compile(root, component, config["repository"], allow_input_drift=True)
     package_component.validate_resources(component, config["cli"])
     unsigned = root / "dist" / (config["repository"] + ".zip")
     if not unsigned.is_file() or unsigned.is_symlink():

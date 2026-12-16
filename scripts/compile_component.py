@@ -9,7 +9,7 @@ import shutil
 import hashlib
 
 
-def input_digest(root):
+def input_files(root):
     root = Path(root).resolve()
     config = json.loads((root / "template.json").read_text())
     component = root / "component" / config["repository"]
@@ -22,10 +22,22 @@ def input_digest(root):
         if directory.exists():
             files.extend(p for p in directory.rglob("*") if p.is_file()
                          and not (folder == "Resources" and p.relative_to(directory).as_posix() == "en.lproj/syntaxEN.json"))
-    digest = hashlib.sha256()
-    for path in sorted(files):
+    for path in files:
         if any(parent.is_symlink() for parent in [path, *path.parents]):
             raise ValueError("component inputs must not be symlinks: " + str(path))
+    return sorted(files)
+
+
+def input_hashes(root):
+    root = Path(root).resolve()
+    return {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in input_files(root)}
+
+
+def input_digest(root):
+    root = Path(root).resolve()
+    digest = hashlib.sha256()
+    for path in input_files(root):
         digest.update(path.relative_to(root).as_posix().encode("utf-8") + b"\0")
         digest.update(path.read_bytes() + b"\0")
     return digest.hexdigest()
@@ -84,6 +96,7 @@ def compile_component(root, tool4d):
     if input_digest(root) != original_digest:
         raise ValueError("component inputs changed during compilation; refusing stale output")
     status["input_sha256"] = original_digest
+    status["input_files"] = input_hashes(root)
     status["output_sha256"] = output_digest(project.parent.parent)
     output.write_text(json.dumps(status, indent=2) + "\n")
     return status
