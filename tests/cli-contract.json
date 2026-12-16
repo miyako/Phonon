@@ -2,9 +2,19 @@
   "schema": 1,
   "cases": [
     {"args": ["--version"], "exitCode": 0, "stdout": {"protocol": 1, "version": "$VERSION"}, "stderr": ""},
-    {"args": ["greet", "--name", "世界 café"], "exitCode": 0, "stdout": {"protocol": 1, "message": "Hello, 世界 café!"}, "stderr": ""},
-    {"args": ["greet", "--name", "quote\" slash\\\n"], "exitCode": 0, "stdout": {"protocol": 1, "message": "Hello, quote\" slash\\\n!"}, "stderr": ""},
-    {"args": ["greet", "--name", ""], "exitCode": 2, "stdout": "", "stderr": {"protocol": 1, "error": {"code": "invalid_arguments", "message": "expected greet --name <non-empty UTF-8 name> or --version"}}},
-    {"args": ["unknown"], "exitCode": 2, "stdout": "", "stderr": {"protocol": 1, "error": {"code": "invalid_arguments", "message": "expected greet --name <non-empty UTF-8 name> or --version"}}}
+    {"args": ["synthesize", "--request", "-", "--dry-run"], "stdin": "{\"protocol\":1,\"job_id\":\"contract\",\"text\":\"Hello, \\\"4D\\\" 世界\\n\",\"rate\":1.25,\"voice\":\"default\",\"output\":{\"mode\":\"device\"}}", "exitCode": 0,
+     "stdout": {"protocol": 1, "dry_run": true, "job": {"job_id": "contract", "text": "Hello, \"4D\" 世界\n", "model": "hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f", "language": "en", "quantization": "q8", "voice": null, "rate": 1.25, "duration_delta": -0.19999999999999996, "seed": null, "mode": "device", "file": null, "device": "default", "overwrite": false, "createFolders": false, "partialFilePolicy": "delete"}},
+     "stderr": ""},
+    {"args": ["synthesize", "--request", "-"], "stdin": "{\"protocol\":1,\"job_id\":\"contract\",\"text\":\" \\t\",\"output\":{\"mode\":\"device\"}}", "exitCode": 2,
+     "stdout": {"protocol": 1, "event": "failed", "job_id": "contract", "error": {"code": "empty_text", "message": "text is empty or whitespace only", "details": {"field": "text"}}},
+     "stderr": ""},
+    {"args": ["synthesize", "--request", "-", "--dry-run"], "stdin": "{\"protocol\":1,\"job_id\":\"contract\",\"text\":\"x\",\"rate\":2,\"output\":{\"mode\":\"device\"}}", "exitCode": 2, "stdout": "",
+     "stderr": {"protocol": 1, "error": {"code": "invalid_argument", "message": "rate must be between 0.75 and 1.5", "details": {"field": "rate", "value": 2.0}}}},
+    {"args": ["synthesize", "--request", "-", "--dry-run"], "stdin": "{\"protocol\":2,\"job_id\":\"contract\",\"text\":\"x\",\"output\":{\"mode\":\"device\"}}", "exitCode": 2, "stdout": "",
+     "stderr": {"protocol": 1, "error": {"code": "protocol_mismatch", "message": "unsupported protocol 2; this executable speaks protocol 1", "details": {"field": "protocol", "value": 2}}}},
+    {"args": ["unknown"], "exitCode": 2, "stdout": "",
+     "stderr": {"protocol": 1, "error": {"code": "invalid_argument", "message": "unrecognized subcommand 'unknown'", "details": {}}}},
+    {"args": [], "exitCode": 2, "stdout": "",
+     "stderr": {"protocol": 1, "error": {"code": "invalid_argument", "message": "a command is required: version, synthesize, serve, voices, devices, models, download-model, status or doctor", "details": {}}}}
   ]
 }

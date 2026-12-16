@@ -1,0 +1,21 @@
+[package]
+name = "phonon-tts"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+description = "Native runtime of the Phonon 4D component: local text-to-speech on Gradium ptts"
+publish = false
+
+[dependencies]
+ptts = { version = "=0.9.0", features = ["hf", "hub", "resample"] }
+xn = "=0.2.16"
+cpal = "=0.18.2"
+hound = "=3.5.1"
+ringbuf = "=0.6.0"
+clap = { version = "=4.6.10", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "=1.0.157", features = ["preserve_order"] }
+
+[profile.release]
+lto = "thin"
