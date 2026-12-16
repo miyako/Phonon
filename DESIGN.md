@@ -1,7 +1,7 @@
 # PhononTTS for 4D
 ## Developer Design and Implementation Specification
 
-**Repository:** `phonon-tts-4d`  
+**Repository:** `Phonon`  
 **4D component:** `PhononTTS.4dbase`  
 **4D namespace / public class:** `cs.Phonon.TTS`  
 **Native executable:** `phonon-tts`  
