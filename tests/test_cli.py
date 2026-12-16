@@ -96,7 +96,9 @@ class RustCLI(unittest.TestCase):
         self.assertEqual((result.returncode, result.stdout, result.stderr), (0, VERSION_LINE, b""))
         value = json.loads(self.run_cli(["version"]).stdout)
         self.assertEqual(value["protocol"], 1)
-        self.assertEqual(value["version"], "0.1.0")
+        # The executable reports the component version, which Bump version changes.
+        version = json.loads((ROOT / "template.json").read_text(encoding="utf-8"))["version"]
+        self.assertEqual(value["version"], version)
         self.assertEqual(value["backend"], {"name": "ptts", "version": "0.9.0"})
         self.assertEqual(value["default_model"], DEFAULT_MODEL)
 
