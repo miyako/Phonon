@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -49,9 +50,14 @@ class RustCLI(unittest.TestCase):
         shutil.copytree(ROOT / "cli", source, ignore=shutil.ignore_patterns("target", "build"))
         environment = os.environ.copy()
         environment.pop("CARGO_BUILD_TARGET", None)
-        # Shared, ignored target folder: dependencies build once across runs.
-        target = ROOT / "build" / "test-cli-target"
+        # Shared, ignored target folder: dependencies build once across runs. In CI this is
+        # build_cli.py's own folder for the job's target, with its deployment target, so the
+        # native build step that follows reuses these compiled dependencies.
+        ci_target = os.environ.get("CLI_TARGET")
+        target = ROOT / "build" / (ci_target + "/cargo" if ci_target else "test-cli-target")
         environment["CARGO_TARGET_DIR"] = str(target)
+        if sys.platform == "darwin":
+            environment["MACOSX_DEPLOYMENT_TARGET"] = "11.0"
         name = config["cli"] + (".exe" if os.name == "nt" else "")
         result = subprocess.run(["cargo", "build", "--release", "--locked"], cwd=source,
                                 env=environment, capture_output=True, timeout=1800)
