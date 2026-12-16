@@ -153,6 +153,13 @@ jobs:
 
   compile:
     needs: [preflight, native, windows_verify]
+    # windows_sign is skipped when Windows signing is off; without an explicit condition the
+    # implicit success() sees that skipped ancestor and skips compile and publish.
+    if: >-
+      always() &&
+      needs.preflight.result == 'success' &&
+      needs.native.result == 'success' &&
+      needs.windows_verify.result == 'success'
     runs-on: macos-26
     env:
       FOURD_ENABLED: ${{ vars.FOURD_ENABLED }}
@@ -228,6 +235,10 @@ jobs:
 
   publish:
     needs: [preflight, compile]
+    if: >-
+      always() &&
+      needs.preflight.result == 'success' &&
+      needs.compile.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: write

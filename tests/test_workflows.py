@@ -157,6 +157,32 @@ class WorkflowTests(unittest.TestCase):
                     workflow_contract.validate(self.root)
                 (self.root / ".github/workflows" / (name + ".yml")).write_text(original[name])
 
+    def test_release_jobs_accept_only_the_exact_success_gates(self):
+        # windows_sign is skipped when signing is off; compile and publish need an explicit
+        # condition to run after it, and only "every job I need succeeded" is accepted.
+        build = self.document("build")
+        self.assertEqual(" ".join(build["jobs"]["compile"]["if"].split()), workflow_contract.SUCCESS_GATES["compile"])
+        self.assertEqual(" ".join(build["jobs"]["publish"]["if"].split()), workflow_contract.SUCCESS_GATES["publish"])
+        weakened = [
+            ("compile", "always()"),
+            ("compile", "always() && needs.preflight.result == 'success' && needs.native.result == 'success'"),
+            ("compile", workflow_contract.SUCCESS_GATES["compile"].replace("'success'", "'skipped'", 1)),
+            ("compile", workflow_contract.SUCCESS_GATES["compile"] + " || true"),
+            ("publish", "always()"),
+            ("publish", "always() && needs.compile.result != 'failure'"),
+            ("publish", workflow_contract.SUCCESS_GATES["compile"]),
+            ("preflight", "always()"),
+            ("native", workflow_contract.SUCCESS_GATES["compile"]),
+        ]
+        original = (self.root / ".github/workflows/build.yml").read_text()
+        for job, condition in weakened:
+            with self.subTest(job=job, condition=condition):
+                self.mutate("build", lambda d: d["jobs"][job].update({"if": condition}))
+                with self.assertRaisesRegex(ValueError, "cannot bypass acceptance|unsupported"):
+                    workflow_contract.validate(self.root)
+                (self.root / ".github/workflows/build.yml").write_text(original)
+        workflow_contract.validate(self.root)
+
     def test_wrong_checkout_omitted_helper_artifact_and_secret_gate_fail(self):
         path = self.root / ".github/workflows/build.yml"
         original = path.read_text()
