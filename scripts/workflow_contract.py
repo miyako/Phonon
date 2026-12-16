@@ -39,6 +39,14 @@ python scripts/release_assets.py --repository "$GH_REPO" --tag "$RELEASE_TAG" \\
   --sha "$RELEASE_SHA" "${signing[@]}" --create-tag --publish
 ''',
 }
+
+# The only conditions Build's compile and publish jobs may carry: all of their needs succeeded.
+SUCCESS_GATES = {
+    "compile": ("always() && needs.preflight.result == 'success' && needs.native.result == 'success' "
+                "&& needs.windows_verify.result == 'success'"),
+    "publish": "always() && needs.preflight.result == 'success' && needs.compile.result == 'success'",
+}
+
 def shell_tokens(text):
     tokens = shlex.split(text.replace("\\\n", ""), comments=True)
     if tokens and tokens[0] == "python3":
@@ -219,8 +227,14 @@ def validate(root=ROOT):
             elif (name, job_name) == ("build", "windows_verify"):
                 permissions = {"contents": "read", "actions": "read"}
             require(job.get("permissions") == permissions, "unexpected job write permission")
+            # compile and publish may carry only the exact condition "every job I need
+            # succeeded": windows_sign is skipped when signing is off, and the implicit
+            # success() would then skip them although windows_verify passed.
+            condition = " ".join(str(job.get("if", "")).split())
             require(name == "ci" or (job_name in {"windows_sign", "windows_verify"} and "if" in job)
-                    or "if" not in job, "release jobs cannot bypass acceptance")
+                    or "if" not in job
+                    or (name == "build" and condition == SUCCESS_GATES.get(job_name)),
+                    "release jobs cannot bypass acceptance")
             require("continue-on-error" not in job, "job failure bypass prohibited")
             for step in job.get("steps", []):
                 require("continue-on-error" not in step, "step failure bypass prohibited")
