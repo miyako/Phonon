@@ -17,7 +17,7 @@ import wave
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION_LINE = b'{"protocol":1,"version":"0.1.1"}\n'
+VERSION_LINE = b'{"protocol":1,"version":"21.0.0"}\n'
 DEFAULT_MODEL = "hf://gradium/phonon-31m-en@92741c5b07d085ff840e26fea8ce43110b87852f"
 
 
@@ -96,7 +96,7 @@ class RustCLI(unittest.TestCase):
         self.assertEqual((result.returncode, result.stdout, result.stderr), (0, VERSION_LINE, b""))
         value = json.loads(self.run_cli(["version"]).stdout)
         self.assertEqual(value["protocol"], 1)
-        # The executable reports the component version, which Bump version changes.
+        # The executable reports the component version, which combined Build changes.
         version = json.loads((ROOT / "template.json").read_text(encoding="utf-8"))["version"]
         self.assertEqual(value["version"], version)
         self.assertEqual(value["backend"], {"name": "ptts", "version": "0.9.0"})

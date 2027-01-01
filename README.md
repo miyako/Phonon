@@ -99,7 +99,7 @@ object for a failed command. Requests come from files or stdin, never the comman
 
 | Invocation | Status / stdout / stderr |
 | --- | --- |
-| `phonon-tts --version` | 0 / `{"protocol":1,"version":"0.1.1"}` + LF / empty |
+| `phonon-tts --version` | 0 / `{"protocol":1,"version":"21.0.0"}` + LF / empty |
 | `phonon-tts synthesize --request FILE [--status-file F] [--cancel-file F]` | 0 completed, 1 failed, 2 invalid request, 3 cancelled / events / diagnostics |
 | `phonon-tts synthesize --request FILE --dry-run` | 0 / the validated job / empty |
 | `phonon-tts serve --state-dir DIR [--events all\|none]` | persistent worker |
@@ -164,8 +164,8 @@ The pipeline comes from the 4D component template; [AGENTS.md](AGENTS.md) is the
 * **CI** (pull requests, pushes, manual) builds and tests the CLI natively on all three
   targets, assembles the universal resources and, with the Actions variable
   `FOURD_ENABLED=true`, compiles the component with tool4d and host-tests the packed ZIP.
-* **Bump version** (manual, choose a branch) commits synchronized version metadata.
-* **Build** (manual, main only, no inputs) re-runs everything at the dispatched commit and,
+* **Build** (manual, main only, mode patch/minor/major default patch) bumps and
+  synchronizes version metadata, re-runs everything at the prepared commit and,
   only after the final package passes, creates the prefix-free tag and the release with
   `Phonon.zip`.
 
@@ -198,3 +198,23 @@ Initialized from [miyako/4d-component-template](https://github.com/miyako/4d-com
 (MIT). References: [xn-ptts](https://github.com/gradium-ai/xn-ptts),
 [SystemWorker](https://developer.4d.com/docs/API/SystemWorkerClass),
 [dependency naming](https://developer.4d.com/docs/Project/components).
+
+
+## Component package layout and releases
+
+The authoritative component version is stored in the root `Info.plist` and is
+synchronized with `package.json`, `template.json`, CLI metadata, documentation
+and host contracts. Release archives contain `<repository>.4dbase/Contents/`
+with `Contents/Info.plist` and the component resources under `Contents/`.
+
+For tool4d 20.8 host acceptance only, `scripts/test_4d.py` stages a temporary
+exact-byte runtime view with the archived `.4DZ`, `Resources`, and `Libraries`
+adjacent to one another. This view is test-only and is never substituted for the
+strict `Contents/`-based release ZIP.
+
+Run **Build** on `main` with the optional semantic `mode` input (patch is the
+default). One dispatch bumps and synchronizes the plist and other version
+surfaces, commits the prepared source, validates that exact commit, and uses
+the bumped version as the prefix-free tag. The former standalone version-bump
+workflow is no longer used. Existing tags, releases and signing policy entries
+are not rewritten.
