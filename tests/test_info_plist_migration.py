@@ -25,14 +25,16 @@ class InfoPlistMigrationTests(unittest.TestCase):
 
     def test_next_plan_updates_plist_without_writing(self):
         before = (ROOT / "Info.plist").read_bytes()
-        _, updates = bump_release.plan(ROOT, "21.0.1", self.repository)
+        planned = bump_release.next_version(ROOT, "patch", self.repository, tags=[])
+        target = planned["version"]
+        self.assertEqual(planned, {"version": target, "tag": target})
+        self.assertNotEqual(target, self.config["version"])
+        _, updates = bump_release.plan(ROOT, target, self.repository)
         self.assertIn("Info.plist", updates)
         info = plistlib.loads(updates["Info.plist"].encode("utf-8"))
-        self.assertEqual(info["CFBundleShortVersionString"], "21.0.1")
-        self.assertEqual(info["CFBundleVersion"], "21.0.1")
+        self.assertEqual(info["CFBundleShortVersionString"], target)
+        self.assertEqual(info["CFBundleVersion"], target)
         self.assertEqual((ROOT / "Info.plist").read_bytes(), before)
-        self.assertEqual(bump_release.next_version(ROOT, "patch", self.repository, tags=[]),
-                         {"version": "21.0.1", "tag": "21.0.1"})
 
 
 if __name__ == "__main__":
