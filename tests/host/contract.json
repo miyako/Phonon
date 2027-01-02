@@ -167,7 +167,7 @@
       },
       {
         "path": "/version/stdout",
-        "equals": "{\"protocol\":1,\"version\":\"21.0.1\"}\n"
+        "equals": "{\"protocol\":1,\"version\":\"21.0.2\"}\n"
       },
       {
         "path": "/version/stderr",
@@ -181,7 +181,7 @@
         "path": "/version/value",
         "equals": {
           "protocol": 1,
-          "version": "21.0.1"
+          "version": "21.0.2"
         }
       },
       {
@@ -558,7 +558,7 @@
         "path": "/renamedExecutable",
         "equals": {
           "ok": true,
-          "stdout": "{\"protocol\":1,\"version\":\"21.0.1\"}\n",
+          "stdout": "{\"protocol\":1,\"version\":\"21.0.2\"}\n",
           "stderr": "",
           "exitCode": 0
         }

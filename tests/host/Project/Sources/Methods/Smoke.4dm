@@ -81,7 +81,7 @@ $report.version:=$result
 If (Not($result.ok))
 	$report.success:=False
 Else
-	If ($result.value.version#"21.0.1")
+	If ($result.value.version#"21.0.2")
 		$report.success:=False
 	End if
 End if

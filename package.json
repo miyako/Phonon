@@ -1,6 +1,6 @@
 {
   "name": "Phonon",
-  "version": "21.0.1",
+  "version": "21.0.2",
   "private": true,
   "description": "Local text-to-speech with Gradium Phonon (xn-ptts): WAV synthesis, streaming device playback, simultaneous play+record, async jobs and cancellation",
   "license": "MIT",
